@@ -29,7 +29,6 @@ P.landing = () => {
 P.signup = () => {
   let form = landingWithSignupForm().h.match(/<form class="bl-form bl-signup"[\s\S]*?<\/form>/)[0]
     .replace('name="name"', `name="name" value="${esc(S.signupEditingPhone ? (S.signupEnteredName || fullName()) : '')}"`)
-    .replace('<h2>شروع با بیلتو</h2>', '<div id="signup-phone-notice" class="signup-phone-notice" role="status" hidden>این شماره قبلاً وارد شده است.</div><h2>شروع با بیلتو</h2>')
     .replace('id="landing-phone"', 'id="landing-phone" maxlength="11" oninput="checkSignupPhone(this)"');
   S.signupEditingPhone = false;
   const portals = landingWithSignupForm().h.match(/<div class="bl-actions bl-portals">[\s\S]*?<\/div>/)[0]
@@ -39,11 +38,6 @@ P.signup = () => {
 };
 function checkSignupPhone(input){
   input.value=input.value.replace(/[^0-9۰-۹٠-٩]/g,'').slice(0,11);
-  const notice=document.getElementById('signup-phone-notice');
-  if(!notice)return;
-  let exists=false;
-  try{exists=normalizePhone(input.value).length===11 && !!localStorage.getItem(accountStorageKey(input.value));}catch(e){}
-  notice.hidden=!exists;
 }
 const otpWithEditLink = P.otp;
 const signupSlogan = '<h1 class="bl-signup-slogan">از زمین تا خانه،<br><span>با خیال راحت بساز!</span></h1>';
