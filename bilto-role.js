@@ -9,7 +9,7 @@ function selectAccountRole(role) {
 const dashboardBeforeRoleChoice = P.dash;
 P.dash = (...args) => {
   const page = dashboardBeforeRoleChoice(...args);
-  if (!S.user?.role) page.h += `<div class="role-overlay" role="dialog" aria-modal="true" aria-labelledby="role-question"><div class="role-dialog"><h2 id="role-question">مالک زمین هستی یا پیمانکار؟</h2><p>برای ادامه، یکی از گزینه‌ها را انتخاب کن.</p><button type="button" class="role-option" onclick="selectAccountRole('owner')">مالک زمین <span aria-hidden="true">←</span></button><button type="button" class="role-option" onclick="selectAccountRole('contractor')">پیمانکار <span aria-hidden="true">←</span></button></div></div>`;
+  if (!S.user?.role) page.h += `<div class="role-overlay" role="dialog" aria-modal="true" aria-labelledby="role-question"><div class="role-dialog"><button type="button" class="role-close" aria-label="بستن" onclick="this.closest('.role-overlay').remove()">×</button><h2 id="role-question">مالک زمین هستی یا پیمانکار؟</h2><p>برای ادامه، یکی از گزینه‌ها را انتخاب کن.</p><button type="button" class="role-option" onclick="selectAccountRole('owner')">مالک زمین <span aria-hidden="true">←</span></button><button type="button" class="role-option" onclick="selectAccountRole('contractor')">پیمانکار <span aria-hidden="true">←</span></button></div></div>`;
   return page;
 };
 
