@@ -14,7 +14,7 @@ function startLandingSignup(event){
   event.preventDefault();
   const name=$('#landing-name').value.trim(),phone=$('#landing-phone').value.trim();
   if(!name||phone.replace(/[^\d۰-۹]/g,'').length<10)return toast('نام و شماره موبایل معتبر وارد کنید');
-  S.user={...(S.user||{}),fullName:name,phone};save();go('otp');
+  activatePhoneAccount(phone,name);go('otp');
 }
 
 const landingWithSignupForm = P.landing;
@@ -30,11 +30,25 @@ P.signup = () => {
   let form = landingWithSignupForm().h.match(/<form class="bl-form bl-signup"[\s\S]*?<\/form>/)[0]
     .replace('name="name"', `name="name" value="${esc(S.signupEditingPhone ? fullName() : '')}"`);
   S.signupEditingPhone = false;
-  const portals = landingWithSignupForm().h.match(/<div class="bl-actions bl-portals">[\s\S]*?<\/div>/)[0];
+  const portals = landingWithSignupForm().h.match(/<div class="bl-actions bl-portals">[\s\S]*?<\/div>/)[0]
+    .replace('onclick="go(\'login\')">ورود به پنل مالکان', 'onclick="openLoginPortal(\'owner\')">ورود به پنل مالکان')
+    .replace('onclick="go(\'login\')">ورود به پنل پیمانکاران', 'onclick="openLoginPortal(\'contractor\')">ورود به پنل پیمانکاران');
   return { full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content"><h1 class="bl-signup-slogan">از زمین تا خانه،<br><span>با خیال راحت بساز!</span></h1>${form}${portals}</div></div>` };
 };
 const otpWithEditLink = P.otp;
 const signupSlogan = '<h1 class="bl-signup-slogan">از زمین تا خانه،<br><span>با خیال راحت بساز!</span></h1>';
+function openLoginPortal(role){ S.loginPortal = role; go('login'); }
+function submitPortalLogin(event){
+  event.preventDefault();
+  const name = $('#login-name').value.trim(), phone = $('#ph').value.trim();
+  if (!name) return toast('نام و نام خانوادگی خود را وارد کنید');
+  if (phone.replace(/[^\d۰-۹]/g,'').length < 10) return toast('شماره موبایل را وارد کنید');
+  activatePhoneAccount(phone,name);
+  S.user.registered = true;
+  save();
+  chk('login');
+}
+P.login = () => ({ full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content">${signupSlogan}<form class="bl-form bl-signup" onsubmit="submitPortalLogin(event)"><h2>${S.loginPortal === 'contractor' ? 'ورود به پنل پیمانکاران' : 'ورود به پنل مالکان'}</h2><input id="login-name" name="name" autocomplete="name" placeholder="نام و نام خانوادگی" aria-label="نام و نام خانوادگی" required><input id="ph" type="tel" inputmode="tel" autocomplete="tel" dir="rtl" placeholder="شماره موبایل" aria-label="شماره موبایل" required><button class="bl-button" type="submit">ورود</button><a class="login-signup-link" onclick="go('signup')">حساب کاربری نداری؟ پس ثبت نام کن</a></form></div></div>` });
 P.otp = () => {
   const page = otpWithEditLink();
   page.h = page.h.replace("onclick=\"go('signup')\"", 'onclick="editSignupPhone()"').replace('<div class="ctr">', `<div class="ctr">${signupSlogan}`);
