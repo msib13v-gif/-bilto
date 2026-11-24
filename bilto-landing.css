@@ -1,4 +1,5 @@
 #pg[data-page=landing]{background:#fff;scroll-behavior:smooth}
+#pg[data-page=info] input:focus::placeholder{color:transparent}
 .bl{color:#102849;background:#fff;line-height:1.9}
 .bl *{box-sizing:border-box}
 .bl-wrap{width:min(1160px,calc(100% - 48px));margin:auto}

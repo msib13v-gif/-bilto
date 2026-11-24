@@ -23,7 +23,8 @@ P.landing = () => {
   page.h = page.h.replace(/<form class="bl-form bl-signup"[\s\S]*?<\/form>/, '<button class="bl-button bl-start-button" type="button" onclick="go(\'signup\')">شروع</button>')
     .replace(/<div class="bl-actions bl-portals">[\s\S]*?<\/div>/, '')
     .replace(/<p class="bl-lead">[\s\S]*?<\/p>/, '')
-    .replace(' 🏗️✨', '');
+    .replace(' 🏗️✨', '')
+    .replace('<div class="bl-float"><b>⌂ پروژه شما، قدم به قدم</b><small>از برنامه‌ریزی تا ساخت</small></div>', '');
   return page;
 };
 P.signup = () => {

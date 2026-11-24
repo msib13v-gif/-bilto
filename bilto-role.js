@@ -27,7 +27,14 @@ function accountRoleContent(welcome = false) {
   return roleContent;
 }
 
-P.rolewelcome = () => ({n: 4, h: `${pageTop('')}<div class="c role-card">${accountRoleContent(true)}</div>`});
+P.rolewelcome = () => ({n: 4, h: `${pageTop('')}<div class="c role-card">${accountRoleContent(true)}</div>${contractorLocationForm()}`});
+
+const profileBeforeContractorLocation = P.profile;
+P.profile = (...args) => {
+  const page = profileBeforeContractorLocation(...args);
+  page.h += contractorLocationForm();
+  return page;
+};
 
 P.subscription = () => {
   const roleContent = accountRoleContent();

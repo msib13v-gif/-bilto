@@ -42,6 +42,14 @@ for(const [pageName,replacements] of Object.entries(copyChanges)){
   };
 }
 P.guide = () => P.dash();
+const dashboardBeforeBudgetRing = P.dash;
+P.dash = (...args) => {
+  const page = dashboardBeforeBudgetRing(...args);
+  const project = cur(), estimate = total(project);
+  const percent = estimate > 0 ? Math.max(0, Math.min(100, spentFor(project) / estimate * 100)) : 0;
+  page.h = page.h.replace('class="budget-ring"', `class="budget-ring" style="background:conic-gradient(#1261f3 ${percent}%,#e3ebf7 0)"`);
+  return page;
+};
 const contractorsBeforeCategoryDescriptions = P.contractors;
 P.contractors = (...args) => {
   const page = contractorsBeforeCategoryDescriptions(...args);
