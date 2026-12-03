@@ -171,3 +171,14 @@ body:not([data-page="landing"]):not([data-page="signup"]):not([data-page="login"
 #pg[data-page="project"] .tabs button{min-width:0;min-height:48px;padding:8px 4px;text-align:center;line-height:1.5}
 @media(max-width:600px){#pg[data-page="project"] .tabs button{font-size:clamp(11px,3vw,14px)}}
 @media(min-width:900px){#pg .home-button,.global-nav>.home-button{display:none!important}}
+@media(max-width:700px){body[data-page="landing"] #pg{padding-top:env(safe-area-inset-top,0px)!important}#pg[data-page="landing"] .bl-hero{padding-top:12px!important}}
+#pg[data-page="landing"] .scrolling-page-logo{margin-inline:auto}
+#pg[data-page="signup"] .build-auth-brand,#pg[data-page="otp"] .build-auth-brand,#pg[data-page="onboard"] .build-onboard-header{justify-content:center}
+#pg[data-page="landing"] .scrolling-page-logo,#pg[data-page="signup"] .build-auth-brand img,#pg[data-page="otp"] .build-auth-brand img,#pg[data-page="onboard"] .build-onboard-header img{width:140px;height:72px;object-fit:contain}
+.role-dialog{background:#fffdf9;border:1px solid #dce5e4;box-shadow:0 18px 50px #243b4838}
+.role-dialog h2{color:#293f4d}.role-dialog p{color:#596d78}
+.role-close{background:#f2f4f2;border-color:#dce5e4;color:#344f63}
+.role-option{min-height:62px;padding:18px;border:1px solid #e5ebef!important;border-radius:14px;background:#fff!important;color:#243b48;box-shadow:0 6px 20px #1732470b!important;transition:transform .16s ease,box-shadow .16s ease}
+@media(hover:hover){.role-option:hover{background:#fff!important;border-color:#e5ebef!important;transform:translateY(-3px);box-shadow:0 10px 22px #233d4c40!important}}
+.role-option:active{background:#e4eded!important;border-color:#698996!important}
+@media(prefers-reduced-motion:reduce){.role-option{transition:none}}

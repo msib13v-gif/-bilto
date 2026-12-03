@@ -139,14 +139,14 @@ P.dash = () => {
   const progress = Math.max(0, Math.min(100, Number(project.pct) || 0));
   const spent = spentFor(project);
   const estimate = total(project);
-  const tasks = ['بررسی مدارک و مجوز ساخت','دریافت پیشنهاد از پیمانکاران','بررسی و مقایسه قیمت مصالح','بررسی برنامه زمان‌بندی پروژه'];
+  const tasks = constructionTasks.map((task,index)=>({task,index})).filter(({index})=>!(project.constructionTasks||[]).includes(index)).slice(0,3);
   const categories = ['سیمان','میلگرد','آجر','بلوک سیمانی'];
   return { ...previous, h: `<div class="fresh-workspace"><header class="fresh-heading"><div><h1>خانه پروژه شما</h1></div></header>
   <section class="fresh-project"><div class="fresh-project-content"><span class="fresh-badge"><i></i> پروژه انتخاب‌شده</span><h2>${esc(project.name)}</h2><p class="fresh-location">${esc(project.city)} <span> / </span> ${esc(project.type)}</p><div class="fresh-specs"><div><span>مساحت</span><b>${fa(project.area)} مترمربع</b></div><div><span>تعداد طبقات</span><b>${fa(project.floors)} طبقه</b></div><div><span>وضعیت پروژه</span><b>${progress >= 100 ? 'تکمیل‌شده' : 'در حال ساخت'}</b></div></div><button type="button" class="fresh-light-button" onclick="S.tab=0;go('project')">مشاهده پروژه <span>←</span></button></div><div class="fresh-project-visual" aria-hidden="true"><span>از زمین تا خانه، قدم به قدم</span></div></section>
   <div class="fresh-section-title"><div><h2>مسیر ساخت شما</h2></div></div>
   <div class="fresh-layout"><section class="fresh-card fresh-stage"><div class="fresh-card-heading"><div><small>برنامه ساخت</small><h3>مراحل پروژه</h3></div><span class="fresh-card-icon">⌂</span></div><div class="fresh-current"><div><small>مرحله فعلی</small><strong>${esc(ST[stageIndex])}</strong><span>${ST[stageIndex+1] ? `مرحله بعدی: ${esc(ST[stageIndex+1])}` : 'آخرین مرحله ساخت'}</span></div><div class="fresh-progress"><b>${fa(progress)}٪</b><small>پیشرفت ثبت‌شده</small></div></div><div class="fresh-progress-line"><span style="width:${progress}%"></span></div><div class="fresh-stage-list">${ST.map((stage,index)=>`<div class="${index<stageIndex?'done':index===stageIndex?'current':''}"><i>${index<stageIndex?'✓':fa(index+1)}</i><span>${esc(stage)}</span></div>`).join('')}</div><button type="button" class="fresh-link" onclick="S.tab=0;go('project')">مشاهده مراحل پروژه ←</button></section>
   <section class="fresh-card fresh-cost"><div class="fresh-card-heading"><div><small>نمای مالی پروژه</small><h3>هزینه ساخت</h3></div><span class="fresh-card-icon">◫</span></div><div class="fresh-finance"><div><span>برآورد کل پروژه</span><strong>${fa(estimate)} <small>تومان</small></strong><em>برآورد نمونه</em></div><div><span>هزینه ثبت‌شده</span><strong>${fa(spent)} <small>تومان</small></strong></div></div><p class="fresh-note">برآورد به قیمت روز متصل نیست.</p><button type="button" class="fresh-link" onclick="S.tab=2;go('project')">ثبت و مشاهده هزینه‌ها ←</button></section>
-  <section class="fresh-card fresh-tasks"><div class="fresh-card-heading"><div><small>قدم بعدی</small><h3>کارهای پیش رو</h3></div><span class="fresh-card-icon">✓</span></div><div class="fresh-tasks-list">${tasks.slice(0,3).map((task,index)=>`<label><input type="checkbox" ${(project.tasks||[]).includes(index)?'checked':''} onchange="toggleTask(${index});R(1)"><span>${esc(task)}</span></label>`).join('')}</div><button type="button" class="fresh-link" onclick="S.tab=4;go('project')">همه کارها ←</button></section>
+  <section class="fresh-card fresh-tasks"><div class="fresh-card-heading"><div><small>قدم بعدی</small><h3>کارهای پیش رو</h3></div><span class="fresh-card-icon">✓</span></div><div class="fresh-tasks-list">${tasks.length?tasks.map(({task,index})=>`<label><input type="checkbox" onchange="toggleConstructionTask(${index})"><span>${esc(task)}</span></label>`).join(''):'<p>همه کارهای فهرست انجام شده‌اند.</p>'}</div><button type="button" class="fresh-link" onclick="S.tab=4;go('project')">همه کارها ←</button></section>
   <section class="fresh-card fresh-materials"><div class="fresh-card-heading"><div><small>برای پروژه شما</small><h3>مصالح ساختمانی</h3></div><span class="fresh-card-icon">▦</span></div><div class="fresh-material-list">${categories.map(category=>`<button type="button" onclick="sc('${category}');go('prices')"><span>▦</span>${category}<b>←</b></button>`).join('')}</div><button type="button" class="fresh-link" onclick="go('prices')">مشاهده همه مصالح ←</button></section>
   <section class="fresh-card fresh-contractors"><div class="fresh-card-heading"><div><small>همراهان ساخت</small><h3>پیمانکاران</h3></div><span class="fresh-card-icon">♙</span></div><p>پیمانکاران مسکونی، تجاری و صنعتی را برای پروژه خود بررسی کنید.</p><div class="fresh-contractor-types"><span>مسکونی</span><span>تجاری</span><span>صنعتی</span></div><button type="button" class="fresh-link" onclick="go('contractors')">مشاهده پیمانکاران ←</button></section></div></div>${roleDialog}` };
 };
@@ -210,12 +210,12 @@ P.project = (...args) => {
 
 projectContractors = project => {
   const category = contractorCategory(project);
-  const candidates = C.map((contractor,index)=>({contractor,index})).filter(({contractor})=>contractor[1] === category && (!normalizeCity(contractor[5]) || normalizeCity(contractor[5]) === normalizeCity(project.city)));
-  return `<div class="c"><b>انتخاب پیمانکار پروژه</b><p class="mu">${esc(category || 'نوع پروژه مشخص نشده')} · شهر پروژه: ${esc(project.city)}</p><p>${typeof project.contractor === 'string' ? `پیمانکار انتخاب‌شده: <b>${esc(project.contractor)}</b>` : 'هنوز پیمانکاری انتخاب نشده است.'}</p></div>${candidates.map(({contractor,index})=>`<div class="c"><b>${esc(contractor[0])}</b><p class="mu">${esc(contractor[1])} · ${contractor[5] ? `شهر فعالیت: ${esc(contractor[5])}` : 'شهر فعالیت ثبت نشده'}</p><div class="row"><button onclick="go('cp${index}')">مشاهده پروفایل</button><button onclick="selectProjectContractor(${index})">انتخاب برای پروژه</button></div></div>`).join('') || '<div class="c">پیمانکاری در این دسته پیدا نشد.</div>'}`;
+  const candidates = C.map((contractor,index)=>({contractor,index})).filter(({contractor})=>contractor[1] === category && normalizeCity(contractor[5]) && normalizeCity(contractor[5]) === normalizeCity(project.city));
+  return `<div class="c"><b>انتخاب پیمانکار پروژه</b><p class="mu">${esc(category || 'نوع پروژه مشخص نشده')} · شهر پروژه: ${esc(project.city)}</p><p>${typeof project.contractor === 'string' ? `پیمانکار انتخاب‌شده: <b>${esc(project.contractor)}</b>` : 'هنوز پیمانکاری انتخاب نشده است.'}</p></div>${candidates.map(({contractor,index})=>`<div class="c"><b>${esc(contractor[0])}</b><p class="mu">${esc(contractor[1])} · شهر فعالیت: ${esc(contractor[5])}</p><div class="row"><button onclick="go('cp${index}')">مشاهده پروفایل</button><button onclick="selectProjectContractor(${index})">انتخاب برای پروژه</button></div></div>`).join('') || '<div class="c">پیمانکاری با شهر فعالیت ثبت‌شده برای این پروژه پیدا نشد.</div>'}`;
 };
 selectProjectContractor = index => {
   const contractor = C[index], project = cur();
-  if (!contractor || contractor[1] !== contractorCategory(project) || (normalizeCity(contractor[5]) && normalizeCity(contractor[5]) !== normalizeCity(project.city))) return;
+  if (!contractor || contractor[1] !== contractorCategory(project) || !normalizeCity(contractor[5]) || normalizeCity(contractor[5]) !== normalizeCity(project.city)) return;
   project.contractor = contractor[0]; save(); toast('پیمانکار برای پروژه انتخاب شد'); R(1);
 };
 const addProjectBeforeTabRedesign = addP;
@@ -235,7 +235,7 @@ function toggleConstructionTask(index){
   save(); R(1);
 }
 
-P.new = () => ({n:1,h:`${pageTop('ایجاد پروژه جدید')}<p class="mu">نوع پروژه را انتخاب کنید</p><div class="project-type-options">${[['مسکونی','خانه مسکونی','⌂'],['تجاری','ساختمان تجاری','▦'],['صنعتی','پروژه صنعتی','⚙']].map(([type,title,icon])=>`<button type="button" class="sel ${S.type===type?'on':''}" aria-pressed="${S.type===type}" onclick="S.type='${type}';R(1)"><span>${title}</span><i aria-hidden="true">${icon}</i></button>`).join('')}</div><button type="button" class="btn" onclick="continueProjectType()">ادامه</button>`});
+P.new = () => ({n:1,h:`<div class="tb">${L()}</div><header class="fresh-inner-header"><h1 class="workspace-page-title">ایجاد پروژه</h1></header><div class="project-type-options">${[['مسکونی','خانه مسکونی','⌂'],['تجاری','ساختمان تجاری','▦'],['صنعتی','پروژه صنعتی','⚙']].map(([type,title,icon])=>`<button type="button" class="sel ${S.type===type?'on':''}" aria-pressed="${S.type===type}" onclick="S.type='${type}';R(1)"><span>${title}</span><i aria-hidden="true">${icon}</i></button>`).join('')}</div><button type="button" class="btn" onclick="continueProjectType()">ادامه</button>`});
 function continueProjectType(){if(!['مسکونی','تجاری','صنعتی'].includes(S.type))return toast('ابتدا نوع پروژه را انتخاب کنید');go('info')}
 let previousProjectTypeRoute = '';
 const renderBeforeProjectTypeReset = R;
@@ -252,4 +252,8 @@ R = function (...args) {
   renderBeforePageFooter(...args);
   const page = document.querySelector('#pg');
   document.body.querySelector(':scope > .landing-fixed-logo')?.remove();
+  document.querySelectorAll('#app a[onclick]:not([href])').forEach(element => {
+    element.setAttribute('role', 'button');
+    element.setAttribute('tabindex', '0');
+  });
 };
