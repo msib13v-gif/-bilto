@@ -8,12 +8,15 @@ P.landing=()=>({full:1,h:`
   <article class="bl-card"><div class="bl-card-icon">🧱</div><h3>قیمت و مقایسه مصالح</h3></article>
   <article class="bl-card"><div class="bl-card-icon">👷</div><h3>پیمانکاران ساختمانی</h3></article>
   </div></div></section>
-  <footer class="bl-footer"><div class="bl-wrap"><span>از زمین تا خانه، قدم‌به‌قدم در کنار شما.</span></div></footer>
+  <footer class="bl-footer"><div class="bl-wrap"><span>از زمین تا خانه، قدم‌به‌قدم همراه شما</span></div></footer>
 </div>`});
 function startLandingSignup(event){
   event.preventDefault();
   const name=$('#landing-name').value.trim(),phone=$('#landing-phone').value.trim();
-  if(!name||phone.replace(/[^\d۰-۹]/g,'').length<10)return toast('نام و شماره موبایل معتبر وارد کنید');
+  const nameIsValid=validFullName(name),phoneIsValid=phone.replace(/[^\d۰-۹٠-٩]/g,'').length===11;
+  if(!nameIsValid&&!phoneIsValid)return toast('نام و نام خانوادگی و شماره موبایل خود را کامل وارد کنید');
+  if(!nameIsValid)return toast('نام و نام خانوادگی‌تون رو کامل وارد کنید');
+  if(!phoneIsValid)return toast('شماره موبایل خود را به‌صورت کامل و ۱۱ رقمی وارد کنید');
   activatePhoneAccount(phone,name);S.signupEnteredName=name;go('otp');
 }
 
@@ -30,7 +33,8 @@ P.landing = () => {
 P.signup = () => {
   let form = landingWithSignupForm().h.match(/<form class="bl-form bl-signup"[\s\S]*?<\/form>/)[0]
     .replace('name="name"', `name="name" value="${esc(S.signupEditingPhone ? (S.signupEnteredName || fullName()) : '')}"`)
-    .replace('id="landing-phone"', 'id="landing-phone" maxlength="11" oninput="checkSignupPhone(this)"');
+    .replace('id="landing-phone"', 'id="landing-phone" maxlength="11" oninput="checkSignupPhone(this)"')
+    .replace('onsubmit="startLandingSignup(event)"', 'novalidate onsubmit="startLandingSignup(event)"');
   S.signupEditingPhone = false;
   const portals = landingWithSignupForm().h.match(/<div class="bl-actions bl-portals">[\s\S]*?<\/div>/)[0]
     .replace('onclick="go(\'login\')">ورود به پنل مالکان', 'onclick="openLoginPortal(\'owner\')">ورود به پنل مالکان')
@@ -40,13 +44,14 @@ P.signup = () => {
 function checkSignupPhone(input){
   input.value=input.value.replace(/[^0-9۰-۹٠-٩]/g,'').slice(0,11);
 }
+function validFullName(value){return value.trim().split(/\s+/).filter(part=>/[\p{L}]/u.test(part)).length>=2}
 const otpWithEditLink = P.otp;
 const signupSlogan = '<h1 class="bl-signup-slogan">از زمین تا خانه،<br><span>با خیال راحت بساز!</span></h1>';
 function openLoginPortal(role){ S.loginPortal = role; go('login'); }
 function submitPortalLogin(event){
   event.preventDefault();
   const name = $('#login-name').value.trim(), phone = $('#ph').value.trim();
-  if (!name) return toast('نام و نام خانوادگی خود را وارد کنید');
+  if (!validFullName(name)) return toast('نام و نام خانوادگی خود را کامل وارد کنید');
   if (phone.replace(/[^\d۰-۹]/g,'').length < 10) return toast('شماره موبایل را وارد کنید');
   activatePhoneAccount(phone,name);
   S.user.registered = true;
