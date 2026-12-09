@@ -13,7 +13,7 @@ P.landing=()=>({full:1,h:`
 function startLandingSignup(event){
   event.preventDefault();
   const name=$('#landing-name').value.trim(),phone=$('#landing-phone').value.trim();
-  const nameIsValid=validFullName(name),phoneIsValid=phone.replace(/[^\d۰-۹٠-٩]/g,'').length===11;
+  const nameIsValid=validFullName(name),phoneIsValid=/^09\d{9}$/.test(normalizePhone(phone));
   if(!nameIsValid&&!phoneIsValid)return toast('نام و نام خانوادگی و شماره موبایل خود را کامل وارد کنید');
   if(!nameIsValid)return toast('نام و نام خانوادگی‌تون رو کامل وارد کنید');
   if(!phoneIsValid)return toast('شماره موبایل خود را به‌صورت کامل و ۱۱ رقمی وارد کنید');
@@ -36,9 +36,7 @@ P.signup = () => {
     .replace('id="landing-phone"', 'id="landing-phone" maxlength="11" oninput="checkSignupPhone(this)"')
     .replace('onsubmit="startLandingSignup(event)"', 'novalidate onsubmit="startLandingSignup(event)"');
   S.signupEditingPhone = false;
-  const portals = landingWithSignupForm().h.match(/<div class="bl-actions bl-portals">[\s\S]*?<\/div>/)[0]
-    .replace('onclick="go(\'login\')">ورود به پنل مالکان', 'onclick="openLoginPortal(\'owner\')">ورود به پنل مالکان')
-    .replace('onclick="go(\'login\')">ورود به پنل پیمانکاران', 'onclick="openLoginPortal(\'contractor\')">ورود به پنل پیمانکاران');
+  const portals = `<div class="bl-actions bl-portals"><button type="button" class="bl-button outline" onclick="openLoginPortal('owner')">ورود به پنل مالکان</button><button type="button" class="bl-button outline" onclick="openLoginPortal('builder')">ورود به پنل سازندگان</button><button type="button" class="bl-button outline" onclick="openLoginPortal('contractor')">ورود به پنل پیمانکاران</button></div>`;
   return { full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content"><h1 class="bl-signup-slogan">از زمین تا خانه،<br><span>با خیال راحت بساز!</span></h1>${form}${portals}</div></div>` };
 };
 function checkSignupPhone(input){
@@ -52,13 +50,12 @@ function submitPortalLogin(event){
   event.preventDefault();
   const name = $('#login-name').value.trim(), phone = $('#ph').value.trim();
   if (!validFullName(name)) return toast('نام و نام خانوادگی خود را کامل وارد کنید');
-  if (phone.replace(/[^\d۰-۹]/g,'').length < 10) return toast('شماره موبایل را وارد کنید');
+  if (!/^09\d{9}$/.test(normalizePhone(phone))) return toast('شماره موبایل معتبر را به‌صورت ۱۱ رقمی وارد کنید');
   activatePhoneAccount(phone,name);
-  S.user.registered = true;
-  save();
-  chk('login');
+  S.signupEnteredName = name;
+  go('otp');
 }
-P.login = () => ({ full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content">${signupSlogan}<form class="bl-form bl-signup" onsubmit="submitPortalLogin(event)"><h2>${S.loginPortal === 'contractor' ? 'ورود به پنل پیمانکاران' : 'ورود به پنل مالکان'}</h2><input id="login-name" name="name" autocomplete="name" placeholder="نام و نام خانوادگی" aria-label="نام و نام خانوادگی" required><input id="ph" type="tel" inputmode="tel" autocomplete="tel" dir="rtl" placeholder="شماره موبایل" aria-label="شماره موبایل" required><button class="bl-button" type="submit">ورود</button><a class="login-signup-link" onclick="go('signup')">حساب کاربری نداری؟ پس ثبت نام کن</a></form></div></div>` });
+P.login = () => ({ full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content">${signupSlogan}<form class="bl-form bl-signup" onsubmit="submitPortalLogin(event)"><h2>${S.loginPortal === 'contractor' ? 'ورود به پنل پیمانکاران' : S.loginPortal === 'builder' ? 'ورود به پنل سازندگان' : 'ورود به پنل مالکان'}</h2><input id="login-name" name="name" autocomplete="name" placeholder="نام و نام خانوادگی" aria-label="نام و نام خانوادگی" required><input id="ph" type="tel" inputmode="tel" autocomplete="tel" dir="rtl" placeholder="شماره موبایل" aria-label="شماره موبایل" required><button class="bl-button" type="submit">ورود</button><a class="login-signup-link" onclick="go('signup')">حساب کاربری نداری؟ پس ثبت نام کن</a></form></div></div>` });
 P.otp = () => {
   const page = otpWithEditLink();
   page.h = page.h.replace("onclick=\"go('signup')\"", 'onclick="editSignupPhone()"').replace('<div class="ctr">', `<div class="ctr">${signupSlogan}`);

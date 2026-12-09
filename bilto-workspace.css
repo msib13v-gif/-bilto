@@ -182,3 +182,6 @@ body:not([data-page="landing"]):not([data-page="signup"]):not([data-page="login"
 @media(hover:hover){.role-option:hover{background:#fff!important;border-color:#e5ebef!important;transform:translateY(-3px);box-shadow:0 10px 22px #233d4c40!important}}
 .role-option:active{background:#e4eded!important;border-color:#698996!important}
 @media(prefers-reduced-motion:reduce){.role-option{transition:none}}
+.workspace-sidebar a .side-icon{flex:0 0 24px;margin-inline-end:4px}
+.workspace-sidebar a{gap:12px;white-space:nowrap}
+#pg[data-page="project"] .tabs:has(button:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}

@@ -71,7 +71,7 @@ P.cp = index => {
   const source = founding ? `<a class="contractor-source" href="${esc(founding.source)}" target="_blank" rel="noopener noreferrer">منبع سال شروع فعالیت</a>` : '';
   const details = `<section class="c contractor-details"><div class="contractor-detail"><span>سابقه</span><b>${experience}</b>${source}</div><div class="contractor-detail"><span>امتیاز</span><b>ثبت نشده <span class="contractor-stars" aria-label="امتیازی ثبت نشده">★</span></b></div></section>`;
   if (showContractorExperienceAndRating) page.h = page.h.replace('<button class="btn" onclick="openChat(', details + '<button class="btn" onclick="openChat(');
-  if (S.user?.role !== 'owner') page.h = page.h.replace(/<button class="btn" onclick="openChat\(\d+\)">پیام به پیمانکار<\/button>/, '');
+  if (S.user?.role !== 'builder') page.h = page.h.replace(/<button class="btn" onclick="openChat\(\d+\)">پیام به پیمانکار<\/button>/, '');
   return page;
 };
 const dashboardTasks = ['بررسی مدارک و مجوز ساخت','دریافت پیشنهاد از پیمانکاران','بررسی و مقایسه قیمت مصالح','بررسی برنامه زمان‌بندی پروژه'];
@@ -79,6 +79,7 @@ P.tasks = () => ({n:0,h:`${pageTop('کارهای پیش رو')}<div class="c">${
 const sidebarWithGuide = sidebar;
 sidebar = (...args) => sidebarWithGuide(...args).replace(/<a class="[^"]*" onclick="go\('guide'\)">[\s\S]*?<\/a>/, '');
 document.querySelector('#menu-panel button[onclick="menuNavigate(\'guide\')"]')?.remove();
+document.querySelector('#menu-panel button[onclick="menuNavigate(\'settings\')"]')?.remove();
 const dashboardWithoutComparison=P.dash;
 P.dash=(...args)=>{
   const page=dashboardWithoutComparison(...args);

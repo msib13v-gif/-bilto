@@ -11,10 +11,15 @@ P.dash = () => {
 };
 
 const biltoSidebarWithWorkspace = sidebar;
+const builderMenuIcon = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 27h22M8 27V9l8-4 8 4v18M13 27v-6h6v6M12 12h2m4 0h2m-8 4h2m4 0h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const contractorMenuIcon = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 18h20M8 18v-2a8 8 0 0 1 16 0v2M16 8v5M12 9v3m8-3v3M11 20v1a5 5 0 0 0 10 0v-1M6 28c1-3 4-4.5 7-5m6 0c3 .5 6 2 7 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 sidebar = function (activePage) {
   const html = biltoSidebarWithWorkspace(activePage);
-  return html
+  const contractorLink = /<a\b([^>]*)onclick="go\('contractors'\)"([^>]*)>[\s\S]*?پیمانکاران<\/a>/;
+  const menu = S.user?.role === 'owner' ? html.replace(contractorLink, `<a class="${activePage === 'builders' ? 'active' : ''}" onclick="go('builders')"><span class="side-icon">${builderMenuIcon}</span>سازندگان</a><a$1onclick="go('contractors')"$2><span class="side-icon">${contractorMenuIcon}</span>پیمانکاران</a>`) : S.user?.role !== 'builder' ? html.replace(contractorLink, '') : html.replace(contractorLink, `<a$1onclick="go('contractors')"$2><span class="side-icon">${contractorMenuIcon}</span>پیمانکاران</a>`);
+  return menu.replace('پروژه‌های من','پروژه های من')
     .replace(/<div class="side-logo">[\s\S]*?<\/div>/, '<div class="side-logo"><img src="bilto-logo-transparent.svg" alt="لوگوی بیلتو"></div>')
+    .replace('<div class="side-caption">مدیریت آنلاین ساخت‌وساز</div>', '')
     .replace(/<a\b[^>]*onclick="go\('calc'\)"[^>]*>[\s\S]*?<\/a>/, '')
     .replace(/(<a\b[^>]*onclick="go\('prices'\)"[^>]*>[\s\S]*?<\/a>)/, `$1<a class="${activePage === 'new' || activePage === 'info' ? 'active' : ''}" onclick="go('new')"><span class="side-icon" aria-hidden="true">＋</span>پروژه جدید</a>`)
     .replace("<a onclick=\"go('settings')\"><span>⚙</span>تنظیمات</a>", '')
@@ -50,10 +55,50 @@ P.dash = (...args) => {
 const workspacePageLabels = {
   project:'پروژه', projects:'پروژه‌های من', new:'ایجاد پروژه', info:'اطلاعات پروژه',
   prices:'مصالح ساختمانی', dailyprices:'قیمت روز مصالح', calc:'برآورد هزینه ساخت',
-  contractors:'پیمانکاران', chat:'گفت‌وگو با پیمانکار', guide:'راهنمای ساخت',
+  contractors:'پیمانکاران', builders:'سازندگان', chat:'گفت‌وگو با پیمانکار', guide:'راهنمای ساخت',
   tasks:'کارهای پیش رو', profile:'پروفایل', subscription:'اشتراک من',
   notif:'تنظیمات اعلان‌ها', support:'پشتیبانی', faq:'سؤالات متداول', settings:'تنظیمات حساب'
 };
+
+const publicBuilderGroups = [
+  ['اصفهان','اصفهان','بهترین-شرکت-های-انبوه-سازی-در-اصفهان',['شرکت ساختمانی و راه سازی دقیق','شرکت ساختمانی ماندگار','شرکت ساختمانی برنا','شرکت ساختمانی ایثار سپاهان','مجموعه ملک التجار','گروه ساختمانی هومان','شرکت ملل آرمه','شرکت شهرک سازان']],
+  ['البرز','کرج','بهترین-شرکت-های-انبوه-سازی-در-کرج',['شرکت خاک فراز','شرکت فیکاتو','شرکت ارم گستر نوین البرز','گروه ساختمانی دلوس','شرکت آپتوس ایران','شرکت مهندسی سیکا ارشا سها']],
+  ['البرز','فردیس','بهترین-شرکت-های-انبوه-سازی-در-کرج',['گروه ساختمان سازی ماکان']],
+  ['خراسان رضوی','مشهد','بهترین-شرکت-های-انبوه-سازی-در-مشهد',['شرکت اطلس پاژ','هلدینگ کندو','گروه معماری بانگاهی','مهندس زارع','گروه مهندسی نیازی']],
+  ['آذربایجان شرقی','تبریز','بهترین-شرکت-های-انبوه-سازی-در-تبریز',['شرکت عمران و آبادی تبریز','هلدینگ شریفی','گروه ساختمانی و مهندسی تبریز مدرن','شرکت برین بناساز','شرکت ساختمان سازان معروف ستاره','شرکت مهندس مهدی فتحی']],
+  ['فارس','شیراز','لیست-شرکت-های-انبوه-سازی-در-شیراز',['هلدینگ ساختمانی آتای','شرکت انبوه سازان آفتاب','شرکت بهین سازان','شرکت بهفرسازان فارس','شرکت ساختمانی اندیشه سازان سخت پویا']],
+  ['فارس','شیراز','بهترین-شرکت-های-انبوه-سازی-در-شهرک-فرزانگان-شیراز',['شرکت انبوه سازان صافی']],
+  ['کرمان','کرمان','بهترین-شرکت-های-انبوه-سازی-در-کرمان',['شرکت توسعه بهینه ابنیه','هلدینگ ساختمانی کاط','شرکت توسعه مسکن کویر','هلدینگ مدرن سازه']],
+  ['زنجان','زنجان','بهترین-شرکت-های-انبوه-سازی-در-زنجان',['شرکت احرار','شرکت انبوه سازان پیشگام']],
+  ['خوزستان','اهواز','بهترین-شرکت-های-انبوه-سازی-در-اهواز',['گروه ساختمانی مدرن سازان فرتاک','انبوه سازان رسا']],
+  ['بوشهر','بوشهر','بهترین-شرکت-های-انبوه-سازی-در-بوشهر',['ساختمان هدیش، بازرگانی سرشار']]
+];
+const publicBuilders = publicBuilderGroups.flatMap(([province,city,slug,names]) => names.map(name => ({name,province,city,source:`https://payju.ir/content/${encodeURIComponent(slug)}`}))).concat([
+  {name:'شرکت انبوه سازان مهرآفرین',province:'تهران',city:'تهران',source:'https://anboohsazanmehrafarin.com/'},
+  {name:'ابنیه سازان مقاوم قربانی',province:'تهران',city:'تهران',source:'https://hajrahimghorbani.com/'},
+  {name:'شرکت انبوه سازی آروند پی آریان',province:'خراسان رضوی',city:'مشهد',source:'https://paschain.ir/brands/apa_construction_co'},
+  {name:'شرکت نودشه',province:'کرمانشاه',city:'کرمانشاه',source:'https://acco.ir/nodeshe'}
+]);
+function publicBuilderCards(city='') {
+  return publicBuilders.filter(builder=>!city||normalizeCity(builder.city)===normalizeCity(city)).map(builder=>`<div class="c"><b>${esc(builder.name)}</b><p class="mu">استان ${esc(builder.province)}، شهر معرفی‌شده در منبع: ${esc(builder.city)}</p><p class="mu">محدوده فعالیت و امکان همکاری تأیید نشده است.</p><a href="${esc(builder.source)}" target="_blank" rel="noopener noreferrer">مشاهده منبع معرفی ←</a></div>`).join('');
+}
+function builderList(query = '') {
+  const term = query.trim().toLocaleLowerCase('fa');
+  const matches = item => `${item.name} ${item.city} ${item.province || ''}`.toLocaleLowerCase('fa').includes(term);
+  const listed = publicBuilders.filter(matches).map(builder => `<div class="c it"><div class="th" aria-hidden="true">🏗</div><div class="g"><b>${esc(builder.name)}</b><div class="mu">${esc(builder.province)} · شهر مندرج در منبع: ${esc(builder.city)}</div></div><a class="btn o" style="width:auto;padding:5px 12px;font-size:11px" href="${esc(builder.source)}" target="_blank" rel="noopener noreferrer">مشاهده منبع</a></div>`).join('');
+  const registered = localBuilders().filter(matches).map(builder => `<div class="c it"><div class="th" aria-hidden="true">🏗</div><div class="g"><b>${esc(builder.name)}</b><div class="mu">شهر فعالیت ثبت‌شده: ${esc(builder.city)} · در این مرورگر</div></div></div>`).join('');
+  return listed + registered || '<p class="ctr mu">موردی پیدا نشد</p>';
+}
+function filterBuilders(input) {
+  const list = document.getElementById('builder-list');
+  if (list) list.innerHTML = builderList(input.value);
+}
+P.builders = () => S.user?.role === 'owner' ? ({n:3,h:`${pageTop('سازندگان')}<input class="sr" type="search" placeholder="🔍 جستجوی سازنده، شهر یا استان..." aria-label="جستجوی سازنده، شهر یا استان" oninput="filterBuilders(this)"><div id="builder-list">${builderList()}</div>`}) : ({n:0,h:`<h1 class="workspace-page-title">دسترسی به سازندگان</h1><p>این بخش برای مالکان زمین است.</p>`});
+
+const roleScopedContractors = P.contractors;
+P.contractors = (...args) => ['owner','builder'].includes(S.user?.role) ? roleScopedContractors(...args) : ({n:0,h:`<h1 class="workspace-page-title">دسترسی به پیمانکاران</h1><p>این بخش برای مالکان و سازندگان است.</p>`});
+const roleScopedContractorProfile = P.cp;
+P.cp = (...args) => ['owner','builder'].includes(S.user?.role) ? roleScopedContractorProfile(...args) : P.contractors();
 
 P.guide = () => ({
   n: 0,
@@ -126,6 +171,15 @@ R = function (...args) {
   if (active) document.querySelector(`#nv a[onclick="go('${active}')"]`)?.classList.add('on');
   const pageTitle = workspacePageLabels[route] || (route === 'dash' ? 'داشبورد' : /^cp\d+$/.test(route) ? 'پروفایل پیمانکار' : 'مدیریت ساخت‌وساز');
   document.title = `بیلتو | ${pageTitle}`;
+  const role=S.user?.role, bottomLink=document.querySelector('#nv a[onclick="go(\'contractors\')"]');
+  const menuLink=document.querySelector('#menu-panel button[onclick="menuNavigate(\'contractors\')"],#menu-panel button[onclick="menuNavigate(\'builders\')"]');
+  document.querySelector('#owner-contractor-menu')?.remove();
+  if(role==='owner'){
+    if(bottomLink){bottomLink.setAttribute('onclick',"go('builders')");bottomLink.lastChild.textContent='سازندگان';}
+    if(menuLink){menuLink.hidden=false;menuLink.setAttribute('onclick',"menuNavigate('builders')");menuLink.lastChild.textContent='سازندگان';menuLink.querySelector('.menu-item-icon').innerHTML=builderMenuIcon;menuLink.insertAdjacentHTML('afterend', `<button id="owner-contractor-menu" onclick="menuNavigate('contractors')"><span class="menu-item-icon" aria-hidden="true">${contractorMenuIcon}</span>پیمانکاران</button>`);}
+  }else if(role!=='builder'){
+    bottomLink?.remove();if(menuLink)menuLink.hidden=true;
+  }else if(menuLink){menuLink.hidden=false;menuLink.setAttribute('onclick',"menuNavigate('contractors')");menuLink.lastChild.textContent='پیمانکاران';menuLink.querySelector('.menu-item-icon').innerHTML=contractorMenuIcon;}
 };
 
 const dashboardBeforeFullRedesign = P.dash;
@@ -151,12 +205,22 @@ P.dash = () => {
   <section class="fresh-card fresh-contractors"><div class="fresh-card-heading"><div><small>همراهان ساخت</small><h3>پیمانکاران</h3></div><span class="fresh-card-icon">♙</span></div><p>پیمانکاران مسکونی، تجاری و صنعتی را برای پروژه خود بررسی کنید.</p><div class="fresh-contractor-types"><span>مسکونی</span><span>تجاری</span><span>صنعتی</span></div><button type="button" class="fresh-link" onclick="go('contractors')">مشاهده پیمانکاران ←</button></section></div></div>${roleDialog}` };
 };
 
+const dashboardBeforeRoleSections = P.dash;
+P.dash = (...args) => {
+  const page=dashboardBeforeRoleSections(...args), template=document.createElement('template');
+  template.innerHTML=page.h;
+  const card=template.content.querySelector('.fresh-contractors');
+  if(card && S.user?.role==='owner') card.innerHTML='<div class="fresh-card-heading"><div><small>همراهان ساخت</small><h3>سازندگان</h3></div><span class="fresh-card-icon">♙</span></div><button type="button" class="fresh-link" onclick="go(\'builders\')">مشاهده سازندگان ←</button>';
+  if(card && !['owner','builder'].includes(S.user?.role)) card.remove();
+  page.h=template.innerHTML;return page;
+};
+
 const freshPageDescriptions = {
-  projects:'همه پروژه‌های ساختمانی شما در یکجا', new:'نوع ساخت پروژه خود را انتخاب کنید', info:'مشخصات اصلی پروژه را وارد کنید',
-  project:'وضعیت، هزینه‌ها و جزئیات ساخت', prices:'دسته‌بندی و بررسی مصالح ساختمانی', dailyprices:'آخرین وضعیت دسترسی به قیمت مصالح',
-  calc:'برآورد تقریبی هزینه بر اساس مشخصات پروژه', contractors:'فهرست پیمانکاران بر اساس نوع پروژه', chat:'گفت‌وگوهای مرتبط با پروژه',
-  profile:'', subscription:'مدیریت وضعیت اشتراک', notif:'یادآوری‌های پروژه',
-  support:'دریافت راهنمایی برای استفاده از بیلتو', faq:'پاسخ به پرسش‌های متداول', guide:'مسیر کلی ساخت‌وساز', tasks:'کارهای مربوط به پروژه'
+  projects:'', new:'نوع ساخت پروژه خود را انتخاب کنید', info:'مشخصات اصلی پروژه را وارد کنید',
+  project:'وضعیت، هزینه‌ها و جزئیات ساخت', prices:'', dailyprices:'آخرین وضعیت دسترسی به قیمت مصالح',
+  calc:'برآورد تقریبی هزینه بر اساس مشخصات پروژه', contractors:'', chat:'گفت‌وگوهای مرتبط با پروژه',
+  profile:'', subscription:'مدیریت وضعیت اشتراک', notif:'',
+  support:'', faq:'پاسخ به پرسش‌های متداول', guide:'مسیر کلی ساخت‌وساز', tasks:'کارهای مربوط به پروژه'
 };
 for (const [route, description] of Object.entries(freshPageDescriptions)) {
   if (typeof P[route] !== 'function') continue;
@@ -193,7 +257,16 @@ P.project = (...args) => {
   fragment.innerHTML = page.h;
   const tabs = fragment.content.querySelector('.tabs');
   if (tabs) {
-    tabs.innerHTML = ['خلاصه','پیمانکاران','هزینه‌ها','مصالح','کارهای پیش رو'].map((title,index)=>`<button type="button" class="${selected === index ? 'on' : ''}" onclick="stab(${index})">${title}</button>`).join('');
+    tabs.innerHTML = ['خلاصه',S.user?.role==='owner'?'سازندگان':'پیمانکاران','هزینه‌ها','مصالح','کارهای پیش رو'].map((title,index)=>`<button type="button" class="${selected === index ? 'on' : ''}" onclick="stab(${index})">${title}</button>`).join('');
+    if (!['owner','builder'].includes(S.user?.role)) {
+      tabs.querySelector('button[onclick="stab(1)"]')?.remove();
+      if (selected === 1) { let next=tabs.nextElementSibling; while(next && !next.classList.contains('tot')) { const item=next; next=next.nextElementSibling; item.remove(); } }
+    }
+    if (selected === 1 && S.user?.role === 'owner') {
+      let next = tabs.nextElementSibling;
+      while (next && !next.classList.contains('tot')) { const item = next; next = next.nextElementSibling; item.remove(); }
+      tabs.insertAdjacentHTML('afterend', projectBuilders(cur()));
+    }
     if (selected === 4) {
       let next = tabs.nextElementSibling;
       while (next && !next.classList.contains('tot')) { const item = next; next = next.nextElementSibling; item.remove(); }
@@ -208,6 +281,17 @@ P.project = (...args) => {
   return page;
 };
 
+function projectBuilders(project) {
+  const candidates=localBuilders().filter(builder=>builder.city&&normalizeCity(builder.city)===normalizeCity(project.city));
+  const publicCards=publicBuilderCards(project.city);
+  return `<div class="c"><b>انتخاب سازنده پروژه</b><p class="mu">سازندگان در شهر ${esc(project.city)}</p><p>${project.builder?`سازنده انتخاب‌شده: <b>${esc(project.builder)}</b>`:'هنوز سازنده‌ای انتخاب نشده است.'}</p></div>${candidates.map(builder=>`<div class="c"><b>${esc(builder.name)}</b><p class="mu">شهر فعالیت: ${esc(builder.city)}</p><button type="button" class="btn o" data-builder-phone="${esc(builder.phone)}" onclick="selectProjectBuilder(this.dataset.builderPhone)">انتخاب برای پروژه</button></div>`).join('')}${publicCards?`<p class="mu">معرفی عمومی؛ فعالیت و آمادگی همکاری باید استعلام شود.</p>${publicCards}`:''}${!candidates.length&&!publicCards?'<div class="c">سازنده‌ای با شهر فعالیت ثبت‌شده برای این پروژه پیدا نشد.</div>':''}`;
+}
+function selectProjectBuilder(phone) {
+  const project=cur(),builder=localBuilders().find(item=>item.phone===phone&&normalizeCity(item.city)===normalizeCity(project.city));
+  if(!builder||S.user?.role!=='owner')return;
+  project.builder=builder.name;project.builderPhone=builder.phone;save();toast('انتخاب در این مرورگر ثبت شد؛ درخواستی ارسال نشده است');R(1);
+}
+
 projectContractors = project => {
   const category = contractorCategory(project);
   const candidates = C.map((contractor,index)=>({contractor,index})).filter(({contractor})=>contractor[1] === category && normalizeCity(contractor[5]) && normalizeCity(contractor[5]) === normalizeCity(project.city));
@@ -216,7 +300,8 @@ projectContractors = project => {
 selectProjectContractor = index => {
   const contractor = C[index], project = cur();
   if (!contractor || contractor[1] !== contractorCategory(project) || !normalizeCity(contractor[5]) || normalizeCity(contractor[5]) !== normalizeCity(project.city)) return;
-  project.contractor = contractor[0]; save(); toast('پیمانکار برای پروژه انتخاب شد'); R(1);
+  if (S.user?.role !== 'builder') return;
+  project.contractor = contractor[0]; save(); toast('انتخاب در این مرورگر ثبت شد؛ درخواستی ارسال نشده است'); R(1);
 };
 const addProjectBeforeTabRedesign = addP;
 addP = () => {
@@ -225,7 +310,7 @@ addP = () => {
   if (!city || !/[\p{L}]/u.test(city)) return toast('نام شهر پروژه را درست وارد کنید');
   if (!Number.isFinite(area) || area <= 0 || area > 100000) return toast('متراژ معتبر پروژه را وارد کنید');
   if (!Number.isInteger(floors) || floors < 1 || floors > 100) return toast('تعداد طبقات را به‌صورت عدد معتبر وارد کنید');
-  const count = S.projects.length; addProjectBeforeTabRedesign(); if (S.projects.length > count && S.user?.role === 'owner') S.tab = 1;
+  const count = S.projects.length; addProjectBeforeTabRedesign(); if (S.projects.length > count && S.user?.role === 'owner') { S.tab = 1; save(); R(1); }
 };
 
 const constructionTasks = ['بررسی مدارک مالکیت و شرایط زمین','بررسی ضوابط شهرسازی و دریافت مجوز ساخت','انتخاب طراح، مهندس ناظر و پیمانکار','تهیه نقشه‌های معماری، سازه و تأسیسات','تجهیز و ایمن‌سازی کارگاه','تخریب و پاک‌سازی زمین در صورت نیاز','پیاده‌سازی نقشه و تعیین محل ساختمان','گودبرداری و پایدارسازی در صورت نیاز','آماده‌سازی بستر و اجرای بتن مگر','قالب‌بندی و آرماتوربندی فونداسیون','بتن‌ریزی و عمل‌آوری فونداسیون','اجرای اسکلت و ستون‌ها','اجرای سقف و راه‌پله','دیوارچینی و تیغه‌بندی','اجرای تأسیسات آب و فاضلاب','اجرای تأسیسات برق و مخابرات','اجرای تأسیسات گرمایش و سرمایش','عایق‌کاری رطوبتی و حرارتی','نصب چهارچوب در و پنجره','اجرای زیرسازی و گچ‌کاری','اجرای نمای ساختمان','اجرای کف‌سازی، کاشی و سرامیک','نقاشی و پوشش‌های داخلی','نصب درها، پنجره‌ها و شیشه','نصب تجهیزات بهداشتی، روشنایی و کابینت','اجرای بام و محوطه در صورت نیاز','آزمایش تأسیسات و رفع نقص','دریافت تأییدیه‌ها و پایان‌کار','نظافت نهایی و تحویل پروژه'];
@@ -245,7 +330,7 @@ R = function (...args) {
   previousProjectTypeRoute = route;
   return renderBeforeProjectTypeReset(...args);
 };
-P.info = () => ({n:1,h:`${pageTop('اطلاعات پروژه')}<form class="project-info-form" novalidate onsubmit="event.preventDefault();addP()"><label for="n">نام پروژه</label><input class="in" id="n" placeholder="ریسمان" autocomplete="off"><label for="c">شهر پروژه</label><input class="in" id="c" placeholder="تهران" autocomplete="address-level2"><label for="a">متراژ کل (مترمربع)</label><input class="in" id="a" inputmode="decimal" placeholder="۲۰۰"><label for="f">تعداد طبقات</label><input class="in" id="f" inputmode="numeric" placeholder="۰"><button class="btn" type="submit">ادامه و ثبت</button></form>`});
+P.info = () => ({n:1,h:`${pageTop('اطلاعات پروژه')}<form class="project-info-form" novalidate onsubmit="event.preventDefault();addP()"><label for="n">نام پروژه</label><input class="in" id="n" placeholder="ریسمان" autocomplete="off"><label for="c">شهر پروژه</label><input class="in" id="c" placeholder="تهران" autocomplete="address-level2"><label for="a">زیربنای کل پروژه (مترمربع)</label><input class="in" id="a" inputmode="decimal" placeholder="۲۰۰"><label for="f">تعداد طبقات</label><input class="in" id="f" inputmode="numeric" placeholder="۰"><label for="project-stage">پروژه در چه مرحله‌ای است؟</label><input class="in" id="project-stage" list="project-stage-options" placeholder="مرحله فعلی پروژه" autocomplete="off"><datalist id="project-stage-options">${ST.map(stage=>`<option value="${esc(stage)}"></option>`).join('')}</datalist><label for="project-structure">نوع سازه</label><select class="in" id="project-structure"><option value="" disabled selected hidden>نوع سازه را انتخاب کنید</option>${Object.keys(RATE).map(type=>`<option value="${esc(type)}">${esc(type)}</option>`).join('')}</select><label for="project-quality">اولویت ساخت پروژه</label><select class="in" id="project-quality"><option value="" disabled selected hidden>اولویت خود را انتخاب کنید</option><option value="economy">اقتصادی؛ کنترل هزینه با رعایت الزامات ساخت</option><option value="premium">کیفیت بالاتر؛ اولویت با مصالح و اجرای باکیفیت</option></select><button class="btn" type="submit">ادامه و ثبت</button></form>`});
 
 const renderBeforePageFooter = R;
 R = function (...args) {

@@ -34,20 +34,33 @@ function saveContractorLocation(event){
   event.preventDefault();
   if(S.user?.role!=='contractor'||!S.user?.phone)return;
   const city=$('#contractor-city').value.trim(),category=$('#contractor-category').value,phone=normalizePhone(S.user.phone);
-  if(!city||!contractorCategory({type:category}))return toast('شهر و نوع فعالیت را وارد کنید');
+  if(!city||!/[\p{L}]/u.test(city)||!contractorCategory({type:category}))return toast('شهر و نوع فعالیت معتبر را وارد کنید');
   const records=localContractors().filter(item=>item.phone!==phone);
   records.push({phone,name:fullName(),city,category:contractorCategory({type:category})});
   try{localStorage.setItem(contractorRegistryKey,JSON.stringify(records))}catch(error){return toast('ذخیره اطلاعات در این مرورگر ممکن نیست')}
   S.user.contractorCity=city;S.user.contractorType=category;save();refreshLocalContractors();toast('شهر فعالیت ثبت شد');R(1);
 }
 function contractorLocationForm(){
+  if(S.user?.role==='builder')return `<form class="c" onsubmit="saveBuilderLocation(event)"><label for="builder-city">در چه شهری فعالیت می‌کنید؟</label><input class="in" id="builder-city" placeholder="شهر" value="${esc(S.user.builderCity||'')}" required><button class="btn" type="submit">ثبت شهر فعالیت</button><p class="mu">اطلاعات فقط در همین مرورگر ذخیره می‌شود.</p></form>`;
   if(S.user?.role!=='contractor')return '';
   const currentType=S.user.contractorType||'';
   return `<form class="c" onsubmit="saveContractorLocation(event)"><b>شهر و نوع فعالیت پیمانکار</b><label for="contractor-city">شهر فعالیت</label><input class="in" id="contractor-city" placeholder="مثلاً بوشهر" value="${esc(S.user.contractorCity||'')}" required><label for="contractor-category">نوع فعالیت</label><select class="in" id="contractor-category" required><option value="">انتخاب کنید</option>${['مسکونی','تجاری','صنعتی'].map(type=>`<option value="${type}" ${type===currentType?'selected':''}>${type}</option>`).join('')}</select><button class="btn" type="submit">ثبت شهر فعالیت</button><p class="mu">در این نسخه، اطلاعات تنها در همین مرورگر ذخیره می‌شود.</p></form>`;
 }
+const builderRegistryKey='bilto-local-builders-v1';
+function localBuilders(){try{const records=JSON.parse(localStorage.getItem(builderRegistryKey)||'[]');return Array.isArray(records)?records:[]}catch(error){return []}}
+function saveBuilderLocation(event){
+  event.preventDefault();
+  if(S.user?.role!=='builder'||!S.user?.phone)return;
+  const city=$('#builder-city').value.trim(),phone=normalizePhone(S.user.phone);
+  if(!city||!/[\p{L}]/u.test(city))return toast('شهر فعالیت خود را وارد کنید');
+  const records=localBuilders().filter(item=>item.phone!==phone);
+  records.push({phone,name:fullName(),city});
+  try{localStorage.setItem(builderRegistryKey,JSON.stringify(records))}catch(error){return toast('ذخیره اطلاعات در این مرورگر ممکن نیست')}
+  S.user.builderCity=city;save();toast('شهر فعالیت ثبت شد');R(1);
+}
 for(const project of S.projects) if(typeof project.contractor==='number'){project.legacyContractor=project.contractor;delete project.contractor}
 const contractorCategory = project=>({'مسکونی':'پیمانکاران مسکونی','تجاری':'پیمانکاران تجاری','صنعتی':'پیمانکاران صنعتی'}[project.type]);
-const contractorChatKey = index=>'contractor:'+C[index][1]+':'+C[index][0];
+const contractorChatKey = index=>'contractor:'+C[index][1]+':'+C[index][0]+(C[index][6]?':'+normalizePhone(C[index][6]):'');
 P.info=()=>({n:1,h:`${pageTop('اطلاعات پروژه')}<label for="n">نام پروژه</label><input class="in" id="n" placeholder="ریسمان"><label for="c">شهر پروژه</label><input class="in" id="c" placeholder="تهران" autocomplete="address-level2"><label for="a">متراژ (مترمربع)</label><input class="in" id="a" inputmode="numeric" placeholder="۲۰۰"><label for="f">تعداد طبقات</label><input class="in" id="f" inputmode="numeric" placeholder="۰"><a class="btn" onclick="addP()">ادامه و ثبت</a>`});
 
 function projectExpenses(project, breakdown){
@@ -65,7 +78,7 @@ function projectContractors(project){
 selectProjectContractor=function(index){if(!C[index]||C[index][1]!==contractorCategory(cur())||!normalizeCity(C[index][5])||normalizeCity(C[index][5])!==normalizeCity(cur().city))return;cur().contractor=C[index][0];save();toast('پیمانکار برای پروژه انتخاب شد');R(1)};
 sendChat=function(){const text=$('#chat-message').value.trim();if(!text)return toast('متن پیام را وارد کنید');if(!C[S.chatContractor])return;const key=contractorChatKey(S.chatContractor);S.messages=S.messages||{};S.messages[key]=S.messages[key]||[];S.messages[key].push({role:S.user?.role==='contractor'?'contractor':'owner',text});save();R(1)};
 const originalChat=P.chat;
-P.chat=()=>{const index=S.chatContractor;if(!C[index])return P.contractors();const old=S.messages;S.messages={...(old||{}),[index]:(old||{})[contractorChatKey(index)]||[]};const page=originalChat();S.messages=old;return page};
+P.chat=()=>{const index=S.chatContractor;if(S.user?.role!=='builder'||!C[index])return P.contractors();const old=S.messages;S.messages={...(old||{}),[index]:(old||{})[contractorChatKey(index)]||[]};const page=originalChat();S.messages=old;page.h=page.h.replace(/>مالک</g,'>سازنده<');page.h+='<p class="mu">این گفت‌وگو در حال حاضر فقط در همین مرورگر ذخیره می‌شود و به پیمانکار ارسال نمی‌شود.</p>';return page};
 
 const jalaliFormatter=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
 function validJalali(year,month,day){
