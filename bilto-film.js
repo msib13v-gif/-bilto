@@ -1,7 +1,8 @@
 (() => {
-  const isFilmForm = new URLSearchParams(location.search).has('film-form');
+  const isFilmForm = new URLSearchParams(location.search).has('film-form') || !!window.frameElement?.hasAttribute('data-bilto-film-form');
   if (isFilmForm) {
     document.documentElement.classList.add('film-form-document');
+    if (!location.hash) location.hash = 'signup';
     const checkForm = chk;
     chk = function (step) {
       if (step !== 'otp') return checkForm(step);
@@ -84,16 +85,25 @@
     film.setAttribute('aria-label', 'ویدیوی معرفی بیلتو');
     formReady = false;
     formRequested = false;
-    film.innerHTML = '<video playsinline preload="auto" src="bilto-intro.mp4"></video>' + (replay ? '' : '<iframe title="ثبت‌نام و تأیید شماره" tabindex="-1"></iframe>') + '<button class="bilto-film-skip" type="button">رد کردن فیلم</button><button class="bilto-film-enter" type="button">ورود به بیلتو ←</button>';
+    film.innerHTML = '<video playsinline preload="auto" src="bilto-intro.mp4"></video>' + (replay ? '' : '<iframe data-bilto-film-form title="ثبت‌نام و تأیید شماره" tabindex="-1"></iframe>') + '<button class="bilto-film-skip" type="button">رد کردن فیلم</button><button class="bilto-film-enter" type="button">ورود به بیلتو ←</button>';
     document.body.appendChild(film);
     video = film.querySelector('video');
     formFrame = film.querySelector('iframe');
     if (formFrame) {
       formFrame.addEventListener('load', () => {
+        if (!formFrame?.contentDocument?.documentElement.classList.contains('film-form-document')) return;
         formReady = true;
         if (formRequested) requestAnimationFrame(() => film?.classList.add('show-form'));
       });
-      formFrame.src = 'index.html?film-form=1#signup';
+      const activeFrame = formFrame;
+      fetch('index.html').then(response => {
+        if (!response.ok) throw new Error('Form could not be loaded');
+        return response.text();
+      }).then(html => {
+        if (formFrame === activeFrame && film) activeFrame.srcdoc = html;
+      }).catch(() => {
+        if (formFrame === activeFrame && film) activeFrame.src = 'index.html?film-form=1#signup';
+      });
     }
     film.querySelector('.bilto-film-skip').addEventListener('click', () => {
       if (phase === 'intro') showForm(true);

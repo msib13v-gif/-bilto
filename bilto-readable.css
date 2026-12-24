@@ -1,0 +1,46 @@
+@font-face{font-family:BiltoVazirmatn;src:url('Vazirmatn-Variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+html,body,button,input,select,textarea{font-family:BiltoVazirmatn,Tahoma,sans-serif!important}
+body{font-size:16px;font-weight:500}
+body #app{width:100%;max-width:none;max-height:none;border-radius:0}
+body #pg{min-width:0;width:100%;box-sizing:border-box;font-size:16px;line-height:1.8}
+body #pg .fresh-workspace{max-width:none;width:100%;margin-inline:0}
+body #pg .nl{font-family:BiltoVazirmatn,Tahoma,sans-serif;font-size:16px;font-weight:500}
+body #pg .nl-wrap{width:calc(100% - clamp(32px,6vw,112px));max-width:none}
+body #pg .nl p,body #pg .nl-feature p,body #pg .nl-step p,body #pg .nl-heading p,body #pg .nl-footer p{font-size:16px;font-weight:500}
+body #pg .nl-nav nav a,body #pg .nl-nav nav button,body #pg .nl-footer a,body #pg .nl-footer button,body #pg .nl-footer span,body #pg .nl-eyebrow,body #pg .nl-note{font-size:15px;font-weight:600}
+body #pg .nl-feature h3,body #pg .nl-step h3{font-size:18px;font-weight:750}
+body #pg .nl-dash-body{font-size:14px;font-weight:550}
+body #pg .nl-dash-badge{font-size:12px}
+body #pg :is(p,label,summary,li,td,th,input,textarea,select){font-size:max(1em,16px);font-weight:500}
+body #pg :is(button,.btn,.fresh-link,.fresh-primary,.chips a,.tabs a){font-size:16px;font-weight:700}
+body #pg :is(.mu,.eyebrow,.fresh-card-subtitle,.fresh-heading p,.fresh-section-title p,.fresh-specs span){font-size:15px;font-weight:500;line-height:1.7}
+body #pg :is(h1,h2,h3,h4){font-weight:750;line-height:1.5}
+body #pg h1{font-size:clamp(25px,2.5vw,38px)}
+body #pg h2{font-size:clamp(21px,2vw,30px)}
+body #pg h3{font-size:19px}
+body #pg .nl h1{font-size:clamp(34px,4vw,55px)}
+body #pg .nl h2{font-size:clamp(25px,2.5vw,34px)}
+body .workspace-sidebar a,body .menu-panel nav button,body #nv a{font-size:15px;font-weight:700}
+@media(min-width:600px){body{padding:0!important}body #app{height:100dvh;width:100%;max-width:none;border-radius:0}}
+@media(max-width:700px){body #pg .nl-wrap{width:calc(100% - 32px)}body #pg .nl-nav nav{flex-wrap:wrap;overflow:visible}body #pg .nl-nav nav button{font-size:14px}body #pg .nl-nav-actions .nl-button{font-size:14px}body #pg[data-page="project"] .tabs button{font-size:14px;overflow-wrap:anywhere}body #nv a{font-size:13px}}
+body #pg .nl{background:#eef5ff;color:#092c65}
+body #pg .nl-header{background:#f5f9ffeF;border:0}
+body #pg .nl-nav{min-height:80px}
+body #pg .nl-hero{position:relative;isolation:isolate;width:100%;max-width:none;min-height:500px;padding:55px clamp(24px,5vw,90px);display:flex;align-items:center;margin:0;background:linear-gradient(270deg,#f1f7ff 0%,#f1f7ffec 25%,#f1f7ff44 55%,transparent 74%),url('construction-hero.png') center/cover no-repeat;overflow:hidden}
+body #pg .nl-hero-copy{position:relative;z-index:1;max-width:520px;margin:0;margin-left:auto}
+body #pg .nl-hero .nl-eyebrow{font-size:34px;font-weight:850;color:#0866e8}
+body #pg .nl-hero h1{font-size:clamp(36px,4vw,58px);line-height:1.35;color:#08285c;letter-spacing:-1px}
+body #pg .nl-hero h1 em{color:#08285c}
+body #pg .nl-hero-copy>p{max-width:430px;font-size:17px;color:#173d6f;font-weight:650}
+body #pg .nl-hero-image{display:none}
+body #pg .nl-section{padding-block:55px}
+body #pg .nl-feature-grid{gap:14px}
+body #pg .nl-feature{background:#ffffffd9;border:0;box-shadow:0 7px 22px #4778b31c;text-align:center;padding:24px 16px}
+body #pg .nl-icon{margin:0 auto 12px;background:transparent}
+body #pg .nl-showcase{background:transparent;padding-block:60px}
+body #pg .nl-dashboard{box-shadow:0 14px 35px #3269b52b;border:6px solid #fff;border-radius:20px}
+body #pg .nl-step{position:relative;text-align:center;background:#ffffffcf;border:0;box-shadow:0 7px 22px #4778b31c}
+body #pg .nl-step-number{margin:0 auto 18px;background:#0866e8;color:#fff;border-radius:50%}
+body #pg .nl-cta{background:#0c3e91;color:#fff}
+body #pg .nl-footer{background:#f7faff}
+@media(max-width:700px){body #pg .nl-hero{min-height:540px;align-items:flex-start;padding:34px 24px 220px;background:linear-gradient(180deg,#f0f7fff7 0%,#f0f7ffdf 36%,#f0f7ff10 72%),url('construction-hero.png') 30% center/cover no-repeat}body #pg .nl-hero .nl-eyebrow{font-size:26px}body #pg .nl-hero h1{font-size:34px}body #pg .nl-hero-copy>p{font-size:16px}body #pg .nl-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body #pg .nl-feature{padding:18px 12px}}

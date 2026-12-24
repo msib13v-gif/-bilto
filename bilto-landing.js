@@ -36,8 +36,7 @@ P.signup = () => {
     .replace('id="landing-phone"', 'id="landing-phone" maxlength="11" oninput="checkSignupPhone(this)"')
     .replace('onsubmit="startLandingSignup(event)"', 'novalidate onsubmit="startLandingSignup(event)"');
   S.signupEditingPhone = false;
-  const portals = `<div class="bl-actions bl-portals"><button type="button" class="bl-button outline" onclick="openLoginPortal('owner')">ورود به پنل مالکان</button><button type="button" class="bl-button outline" onclick="openLoginPortal('builder')">ورود به پنل سازندگان</button><button type="button" class="bl-button outline" onclick="openLoginPortal('contractor')">ورود به پنل پیمانکاران</button></div>`;
-  return { full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content"><h1 class="bl-signup-slogan">از زمین تا خانه،<br><span>با خیال راحت بساز!</span></h1>${form}${portals}</div></div>` };
+  return { full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content"><h1 class="bl-signup-slogan">از زمین تا خانه،<br><span>با خیال راحت بساز!</span></h1>${form}</div></div>` };
 };
 function checkSignupPhone(input){
   input.value=input.value.replace(/[^0-9۰-۹٠-٩]/g,'').slice(0,11);
@@ -55,10 +54,24 @@ function submitPortalLogin(event){
   S.signupEnteredName = name;
   go('otp');
 }
-P.login = () => ({ full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content">${signupSlogan}<form class="bl-form bl-signup" onsubmit="submitPortalLogin(event)"><h2>${S.loginPortal === 'contractor' ? 'ورود به پنل پیمانکاران' : S.loginPortal === 'builder' ? 'ورود به پنل سازندگان' : 'ورود به پنل مالکان'}</h2><input id="login-name" name="name" autocomplete="name" placeholder="نام و نام خانوادگی" aria-label="نام و نام خانوادگی" required><input id="ph" type="tel" inputmode="tel" autocomplete="tel" dir="rtl" placeholder="شماره موبایل" aria-label="شماره موبایل" required><button class="bl-button" type="submit">ورود</button><a class="login-signup-link" onclick="go('signup')">حساب کاربری نداری؟ پس ثبت نام کن</a></form></div></div>` });
+P.login = () => ({ full: 1, h: `<div class="bl bl-signup-page" dir="rtl"><div class="bl-wrap bl-signup-content">${signupSlogan}<div class="bl-actions bl-portals"><button type="button" class="bl-button outline" onclick="openLoginPortal('owner')">ورود به پنل مالکان</button><button type="button" class="bl-button outline" onclick="openLoginPortal('builder')">ورود به پنل سازندگان</button><button type="button" class="bl-button outline" onclick="openLoginPortal('contractor')">ورود به پنل پیمانکاران</button></div><form class="bl-form bl-signup" onsubmit="submitPortalLogin(event)"><h2>${S.loginPortal === 'contractor' ? 'ورود به پنل پیمانکاران' : S.loginPortal === 'builder' ? 'ورود به پنل سازندگان' : 'ورود به پنل مالکان'}</h2><input id="login-name" name="name" autocomplete="name" placeholder="نام و نام خانوادگی" aria-label="نام و نام خانوادگی" required><input id="ph" type="tel" inputmode="tel" autocomplete="tel" dir="rtl" placeholder="شماره موبایل" aria-label="شماره موبایل" required><button class="bl-button" type="submit">ورود</button><a class="login-signup-link" onclick="go('signup')">حساب کاربری نداری؟ ثبت‌نام کن</a></form></div></div>` });
 P.otp = () => {
   const page = otpWithEditLink();
-  page.h = page.h.replace("onclick=\"go('signup')\"", 'onclick="editSignupPhone()"').replace('<div class="ctr">', `<div class="ctr">${signupSlogan}`);
+  page.h = page.h.replace("onclick=\"go('signup')\"", 'onclick="editSignupPhone()"').replace('<div class="ctr">', `<div class="ctr">${signupSlogan}`).replace('<p class="mu">ارسال مجدد کد (۰:۵۸)</p>', '<button type="button" class="otp-resend" disabled aria-live="polite">ارسال مجدد کد (۰:۵۸)</button>');
+  setTimeout(() => {
+    const button = document.querySelector('#pg[data-page="otp"] .otp-resend');
+    if (!button) return;
+    const end = Date.now() + 58000;
+    const update = () => {
+      if (!button.isConnected) return;
+      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      button.disabled = remaining > 0;
+      button.textContent = remaining ? `ارسال مجدد کد (۰:${String(remaining).padStart(2, '0').replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit])})` : 'ارسال مجدد کد';
+      if (remaining) setTimeout(update, 1000);
+    };
+    button.addEventListener('click', () => toast('ارسال پیامک در نسخه محلی فعال نیست'));
+    update();
+  }, 0);
   return page;
 };
 const onboardWithoutSlogan = P.onboard;

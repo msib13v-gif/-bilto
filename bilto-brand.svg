@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 0 124 150" role="img" aria-label="بیلتو">
+  <g fill="none" stroke="#f2a145" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 88V62l15-13v39M21 88V32L49 10l23 15v63M49 10v78M72 88V46l20 14v28M6 88h86"/>
+    <path d="M13 64v24M21 41l20-15v62M56 23v65M63 28v60M78 53v35M85 58v30"/>
+  </g>
+  <text x="50" y="119" text-anchor="middle" textLength="72" lengthAdjust="spacingAndGlyphs" font-family="Vazirmatn,Tahoma,sans-serif" font-size="32" font-weight="800" fill="#ef9a36">بیلتو</text>
+</svg>
